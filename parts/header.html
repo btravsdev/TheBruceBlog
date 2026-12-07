@@ -2,9 +2,15 @@
 <div class="wp-block-group chesperry-header">
 <!-- wp:site-title {"level":0,"className":"chesperry-logo"} /-->
 <!-- wp:html -->
-<a class="chesperry-search" href="/?s=" aria-label="Search">
+<div class="chesperry-search" data-chesperry-search>
+<button type="button" class="chesperry-search__toggle" aria-expanded="false" aria-controls="chesperry-search-panel" aria-label="Search">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-</a>
+</button>
+<form id="chesperry-search-panel" class="chesperry-search__form" role="search" method="get" action="/" hidden>
+<label class="screen-reader-text" for="chesperry-search-input">Search</label>
+<input id="chesperry-search-input" class="chesperry-search__input" type="search" name="s" placeholder="Search…" autocomplete="off" />
+</form>
+</div>
 <!-- /wp:html -->
 </div>
 <!-- /wp:group -->

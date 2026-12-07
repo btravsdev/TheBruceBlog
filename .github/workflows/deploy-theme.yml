@@ -1,0 +1,59 @@
+# Deploy chesperry (tbbt) to the live WordPress site when main is updated.
+# GitHub Desktop: commit + push to origin/main → this workflow rsyncs the theme.
+#
+# One-time setup
+# 1. On your Mac, create a deploy-only SSH key (no passphrase):
+#      ssh-keygen -t ed25519 -C "github-actions-tbbt" -f ~/.ssh/tbbt_deploy -N ""
+# 2. Add the public key to the droplet (SSH in as your usual user first):
+#      cat ~/.ssh/tbbt_deploy.pub
+#    Then append that line to ~/.ssh/authorized_keys on the server.
+# 3. In GitHub → TheBruceBlog → Settings → Secrets and variables → Actions,
+#    add these repository secrets:
+#      DEPLOY_HOST  thebruceblog.com
+#      DEPLOY_USER  SSH username on the droplet (often root, ubuntu, or your user)
+#      DEPLOY_PATH  absolute path to the live theme, ending in a slash, e.g.
+#                   /var/www/html/wp-content/themes/tbbt/
+#      DEPLOY_KEY   full contents of ~/.ssh/tbbt_deploy (the private key)
+# 4. Push this workflow on main, or run it from the Actions tab (Run workflow).
+
+name: Deploy theme
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-theme
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Rsync tbbt to production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync theme over SSH
+        uses: burnett01/rsync-deployments@v9
+        with:
+          switches: >-
+            -avzr
+            --delete
+            --exclude=.git/
+            --exclude=.github/
+            --exclude=design/
+            --exclude=.DS_Store
+            --exclude=README.md
+            --exclude=.gitignore
+            --exclude=.gitattributes
+          path: ./
+          remote_host: ${{ secrets.DEPLOY_HOST }}
+          remote_user: ${{ secrets.DEPLOY_USER }}
+          remote_path: ${{ secrets.DEPLOY_PATH }}
+          remote_key: ${{ secrets.DEPLOY_KEY }}
